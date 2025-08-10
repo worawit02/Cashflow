@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แอปบันทึกการเงิน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #F8F9FA;
+            --secondary-bg: #008080;
+            --accent-color: #004F7A;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #F8F9FA 0%, #E3F2FD 50%, #F8F9FA 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Page-specific backgrounds */
+        .page-bg-dashboard {
+            background: linear-gradient(135deg, rgba(0, 79, 122, 0.05) 0%, rgba(0, 128, 128, 0.03) 50%, rgba(248, 249, 250, 0.8) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-dashboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23008080' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .page-bg-monthly {
+            background: linear-gradient(135deg, rgba(0, 128, 128, 0.08) 0%, rgba(248, 249, 250, 0.9) 50%, rgba(0, 79, 122, 0.05) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-monthly::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23004F7A' fill-opacity='0.04'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .page-bg-income {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(248, 249, 250, 0.9) 50%, rgba(0, 128, 128, 0.05) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-income::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2310B981' fill-opacity='0.04'%3E%3Cpath d='M25 0l5 15h15l-12 9 5 15-13-10-13 10 5-15-12-9h15z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .page-bg-expense {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(248, 249, 250, 0.9) 50%, rgba(0, 79, 122, 0.05) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-expense::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23EF4444' fill-opacity='0.04'%3E%3Crect width='2' height='2'/%3E%3Crect x='14' y='14' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .page-bg-cashflow {
+            background: linear-gradient(135deg, rgba(0, 79, 122, 0.08) 0%, rgba(0, 128, 128, 0.05) 50%, rgba(248, 249, 250, 0.9) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-cashflow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23004F7A' fill-opacity='0.03'%3E%3Cpath d='M0 0h80v80H0V0zm20 20v40h40V20H20zm20 35a15 15 0 1 1 0-30 15 15 0 0 1 0 30z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .page-bg-recurring {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(248, 249, 250, 0.9) 50%, rgba(0, 128, 128, 0.05) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: -1rem;
+            position: relative;
+        }
+        
+        .page-bg-recurring::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='70' height='70' viewBox='0 0 70 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%238B5CF6' fill-opacity='0.04'%3E%3Cpath d='M35 0a35 35 0 1 1 0 70 35 35 0 0 1 0-70zm0 10a25 25 0 1 0 0 50 25 25 0 0 0 0-50z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(0, 79, 122, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 79, 122, 0.15);
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 79, 122, 0.15);
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #003d5c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 79, 122, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #006666;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
+        }
+        
+        .input-field {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 79, 122, 0.1);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+            <p class="mt-4 text-gray-600">กำลังโหลด...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg border-b-4" style="border-color: var(--secondary-bg);">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold" style="color: var(--accent-color);">💰 แอปบันทึกการเงิน</h1>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="showPage('dashboard')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">📊 Dashboard</button>
+                    <button onclick="showPage('monthlyPlan')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">📅 แผนประจำเดือน</button>
+                    <button onclick="showPage('income')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">💵 รายรับ</button>
+                    <button onclick="showPage('expense')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">💸 รายจ่าย</button>
+                    <button onclick="showPage('cashFlow')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">💹 Cash Flow</button>
+                    <button onclick="showPage('recurring')" class="nav-item px-4 py-2 rounded-lg text-gray-700 hover:text-white">🔄 รายจ่ายประจำ</button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="page-bg-dashboard">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">📊 Dashboard</h2>
+                <div class="flex items-center space-x-4 mb-6">
+                    <label class="text-gray-700 font-medium">เลือกเดือน:</label>
+                    <input type="month" id="dashboardMonth" class="input-field px-4 py-2 rounded-lg" onchange="loadDashboard()">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">รายรับรวม</h3>
+                    <p id="totalIncome" class="text-3xl font-bold text-green-600">฿0</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">รายจ่ายรวม</h3>
+                    <p id="totalExpense" class="text-3xl font-bold text-red-600">฿0</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">งบประมาณรวม</h3>
+                    <p id="totalBudget" class="text-3xl font-bold" style="color: var(--secondary-bg);">฿0</p>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">เงินคงเหลือ</h3>
+                    <p id="remainingBalance" class="text-3xl font-bold" style="color: var(--accent-color);">฿0</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--accent-color);">รายรับ vs รายจ่าย</h3>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--accent-color);">สัดส่วนงบประมาณ</h3>
+                    <canvas id="budgetPieChart"></canvas>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Monthly Plan Page -->
+        <div id="monthlyPlan" class="page">
+            <div class="page-bg-monthly">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">📅 แผนประจำเดือน</h2>
+                <div class="flex items-center space-x-4 mb-6">
+                    <label class="text-gray-700 font-medium">เลือกเดือน:</label>
+                    <input type="month" id="planMonth" class="input-field px-4 py-2 rounded-lg" onchange="loadMonthlyPlan()">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Income Planning -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">💵 ประมาณการรายรับ</h3>
+                    <div class="space-y-4">
+                        <div class="flex space-x-2">
+                            <input type="text" id="incomeItemName" placeholder="ชื่อรายการรายรับ" class="input-field flex-1 px-4 py-2 rounded-lg">
+                            <input type="number" id="incomeItemAmount" placeholder="จำนวนเงิน" class="input-field w-32 px-4 py-2 rounded-lg">
+                            <button onclick="addIncomeItem()" class="btn-primary text-white px-4 py-2 rounded-lg">เพิ่ม</button>
+                        </div>
+                        <div id="incomeItemsList" class="space-y-2"></div>
+                        <div class="border-t pt-4">
+                            <p class="text-lg font-semibold">รวมประมาณการรายรับ: <span id="totalIncomeEstimate" class="text-green-600">฿0</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Expense Planning -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">💸 งบประมาณรายจ่าย</h3>
+                    <div class="space-y-4">
+                        <div class="flex space-x-2">
+                            <input type="text" id="expenseCategory" placeholder="ประเภทรายจ่าย" class="input-field flex-1 px-4 py-2 rounded-lg" list="expenseCategoryList">
+                            <datalist id="expenseCategoryList"></datalist>
+                            <input type="number" id="expenseBudget" placeholder="งบประมาณ" class="input-field w-32 px-4 py-2 rounded-lg">
+                            <button onclick="addExpenseBudget()" class="btn-primary text-white px-4 py-2 rounded-lg">เพิ่ม</button>
+                        </div>
+                        <div id="expenseBudgetList" class="space-y-2"></div>
+                        <div class="border-t pt-4">
+                            <p class="text-lg font-semibold">รวมงบประมาณรายจ่าย: <span id="totalExpenseBudget" class="text-red-600">฿0</span></p>
+                            <p class="text-lg font-semibold mt-2">ประมาณการเงินคงเหลือ: <span id="estimatedBalance" style="color: var(--accent-color);">฿0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Income Page -->
+        <div id="income" class="page">
+            <div class="page-bg-income">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">💵 บันทึกรายรับ</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">เพิ่มรายรับใหม่</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ชื่อรายการ</label>
+                            <input type="text" id="newIncomeItem" placeholder="ชื่อรายการรายรับ" class="input-field w-full px-4 py-2 rounded-lg" list="incomeItemsList">
+                            <datalist id="incomeItemsList"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">จำนวนเงิน</label>
+                            <input type="number" id="newIncomeAmount" placeholder="จำนวนเงิน" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">วันที่รับเงิน</label>
+                            <input type="date" id="incomeReceiveDate" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">วันที่มีผลใช้ได้ (ไม่บังคับ)</label>
+                            <input type="date" id="incomeEffectiveDate" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="addIncome()" class="btn-primary flex-1 text-white py-3 rounded-lg">บันทึกรายรับ</button>
+                            <button onclick="cancelIncomeEdit()" class="btn-secondary text-white py-3 px-6 rounded-lg" style="display: none;" id="cancelIncomeBtn">ยกเลิก</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">รายรับล่าสุด</h3>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <label class="text-gray-700 font-medium">เลือกเดือน:</label>
+                        <input type="month" id="incomeMonth" class="input-field px-4 py-2 rounded-lg" onchange="loadIncomeList()">
+                    </div>
+                    <div id="incomeList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Expense Page -->
+        <div id="expense" class="page">
+            <div class="page-bg-expense">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">💸 บันทึกรายจ่าย</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">เพิ่มรายจ่ายใหม่</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ชื่อรายการ</label>
+                            <input type="text" id="newExpenseItem" placeholder="ชื่อรายการรายจ่าย" class="input-field w-full px-4 py-2 rounded-lg" list="expenseItemsList">
+                            <datalist id="expenseItemsList"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ประเภทรายจ่าย</label>
+                            <input type="text" id="newExpenseCategory" placeholder="ประเภทรายจ่าย" class="input-field w-full px-4 py-2 rounded-lg" list="expenseCategoriesList">
+                            <datalist id="expenseCategoriesList"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">จำนวนเงิน</label>
+                            <input type="number" id="newExpenseAmount" placeholder="จำนวนเงิน" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">วันที่จ่าย</label>
+                            <input type="date" id="expenseDate" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="addExpense()" class="btn-primary flex-1 text-white py-3 rounded-lg">บันทึกรายจ่าย</button>
+                            <button onclick="cancelExpenseEdit()" class="btn-secondary text-white py-3 px-6 rounded-lg" style="display: none;" id="cancelExpenseBtn">ยกเลิก</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">รายจ่ายล่าสุด</h3>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <label class="text-gray-700 font-medium">เลือกเดือน:</label>
+                        <input type="month" id="expenseMonth" class="input-field px-4 py-2 rounded-lg" onchange="loadExpenseList()">
+                    </div>
+                    <div id="expenseList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Cash Flow Page -->
+        <div id="cashFlow" class="page">
+            <div class="page-bg-cashflow">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">💹 Cash Flow</h2>
+                <div class="flex items-center space-x-4 mb-6">
+                    <label class="text-gray-700 font-medium">เลือกเดือน:</label>
+                    <input type="month" id="cashFlowMonth" class="input-field px-4 py-2 rounded-lg" onchange="loadCashFlow()">
+                </div>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">สรุปภาพรวม</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <p class="text-gray-600">รายรับรวม</p>
+                            <p id="cfTotalIncome" class="text-2xl font-bold text-green-600">฿0</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-600">รายจ่ายจริง</p>
+                            <p id="cfActualExpense" class="text-2xl font-bold text-red-600">฿0</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-600">งบประมาณรวม</p>
+                            <p id="cfTotalBudget" class="text-2xl font-bold" style="color: var(--secondary-bg);">฿0</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-600">Cash Flow คงเหลือ</p>
+                            <p id="cfRemaining" class="text-2xl font-bold" style="color: var(--accent-color);">฿0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">รายละเอียดตามประเภท</h3>
+                    <div id="cashFlowDetails" class="space-y-4"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Recurring Expenses Page -->
+        <div id="recurring" class="page">
+            <div class="page-bg-recurring">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold mb-4" style="color: var(--accent-color);">🔄 รายจ่ายประจำเดือน</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">เพิ่มรายจ่ายประจำใหม่</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ประเภทรายจ่าย</label>
+                            <input type="text" id="recurringCategory" placeholder="เช่น ผ่อนบ้าน, ค่าไฟ, ค่าน้ำ" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">จำนวนเงิน</label>
+                            <input type="number" id="recurringAmount" placeholder="จำนวนเงิน" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">วันที่เริ่มมีผล</label>
+                            <input type="date" id="recurringStartDate" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">วันที่สิ้นสุด (ไม่บังคับ)</label>
+                            <input type="date" id="recurringEndDate" class="input-field w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <button onclick="addRecurringExpense()" class="btn-primary w-full text-white py-3 rounded-lg">เพิ่มรายจ่ายประจำ</button>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--secondary-bg);">รายจ่ายประจำปัจจุบัน</h3>
+                    <div id="recurringList" class="space-y-3"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwUT9ZWveHnWHpEQOYPoU9ggc2lpeSLBrK7TTiQ5sS6RDqKAMab2Mi_ef7R1qvGocX-UQ/exec';
+        let currentData = {
+            monthlyPlan: {},
+            income: [],
+            expenses: [],
+            recurring: [],
+            cashFlow: {}
+        };
+        
+        // Edit state variables
+        let editingIncome = null;
+        let editingExpense = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current month as default
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            document.getElementById('dashboardMonth').value = currentMonth;
+            document.getElementById('planMonth').value = currentMonth;
+            document.getElementById('incomeMonth').value = currentMonth;
+            document.getElementById('expenseMonth').value = currentMonth;
+            document.getElementById('cashFlowMonth').value = currentMonth;
+            
+            // Set today as default date
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('incomeReceiveDate').value = today;
+            document.getElementById('expenseDate').value = today;
+            document.getElementById('recurringStartDate').value = today;
+            
+            // Load initial data
+            loadDashboard();
+            loadRecurringExpenses();
+        });
+
+        // Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Load page-specific data
+            switch(pageId) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'monthlyPlan':
+                    loadMonthlyPlan();
+                    break;
+                case 'income':
+                    loadIncomeList();
+                    break;
+                case 'expense':
+                    loadExpenseList();
+                    break;
+                case 'cashFlow':
+                    loadCashFlow();
+                    break;
+                case 'recurring':
+                    loadRecurringExpenses();
+                    break;
+            }
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('th-TH', {
+                style: 'currency',
+                currency: 'THB',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // JSONP callback counter
+        let jsonpCallbackCounter = 0;
+
+        function apiCall(action, data = {}) {
+            return new Promise((resolve, reject) => {
+                try {
+                    showLoading();
+                    
+                    // Create unique callback name
+                    const callbackName = 'jsonpCallback' + (++jsonpCallbackCounter);
+                    
+                    // Create callback function
+                    window[callbackName] = function(result) {
+                        // Clean up
+                        delete window[callbackName];
+                        document.head.removeChild(script);
+                        hideLoading();
+                        
+                        // Check if the response indicates success or failure
+                        if (result && result.success === false) {
+                            showAlert('เกิดข้อผิดพลาด: ' + (result.data?.error || 'ไม่สามารถดำเนินการได้'), 'error');
+                            resolve(null);
+                        } else {
+                            resolve(result);
+                        }
+                    };
+                    
+                    // Prepare parameters
+                    const params = new URLSearchParams({
+                        action: action,
+                        callback: callbackName,
+                        ...data
+                    });
+                    
+                    // Create script element for JSONP
+                    const script = document.createElement('script');
+                    script.src = `${API_URL}?${params.toString()}`;
+                    
+                    // Handle errors
+                    script.onerror = function() {
+                        // Clean up
+                        delete window[callbackName];
+                        document.head.removeChild(script);
+                        hideLoading();
+                        
+                        console.error('JSONP Error: Failed to load script');
+                        showAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ไม่สามารถติดต่อเซิร์ฟเวอร์ได้', 'error');
+                        resolve(null);
+                    };
+                    
+                    // Set timeout for request
+                    setTimeout(() => {
+                        if (window[callbackName]) {
+                            // Clean up
+                            delete window[callbackName];
+                            if (script.parentNode) {
+                                document.head.removeChild(script);
+                            }
+                            hideLoading();
+                            
+                            console.error('JSONP Timeout: Request took too long');
+                            showAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ: การเชื่อมต่อหมดเวลา', 'error');
+                            resolve(null);
+                        }
+                    }, 30000); // 30 second timeout
+                    
+                    // Add script to head to trigger request
+                    document.head.appendChild(script);
+                    
+                } catch (error) {
+                    hideLoading();
+                    console.error('API Error:', error);
+                    showAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + error.message, 'error');
+                    resolve(null);
+                }
+            });
+        }
+
+        // Custom alert function with better styling
+        function showAlert(message, type = 'success') {
+            // Remove existing alerts
+            const existingAlert = document.getElementById('customAlert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // Create alert element
+            const alert = document.createElement('div');
+            alert.id = 'customAlert';
+            alert.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-md transform transition-all duration-300 translate-x-full`;
+            
+            // Set colors based on type
+            if (type === 'success') {
+                alert.className += ' bg-green-500 text-white';
+                alert.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">✅</span>
+                        <div>
+                            <p class="font-semibold">สำเร็จ!</p>
+                            <p class="text-sm">${message}</p>
+                        </div>
+                        <button onclick="closeAlert()" class="ml-auto text-white hover:text-gray-200">✕</button>
+                    </div>
+                `;
+            } else if (type === 'error') {
+                alert.className += ' bg-red-500 text-white';
+                alert.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">❌</span>
+                        <div>
+                            <p class="font-semibold">เกิดข้อผิดพลาด!</p>
+                            <p class="text-sm">${message}</p>
+                        </div>
+                        <button onclick="closeAlert()" class="ml-auto text-white hover:text-gray-200">✕</button>
+                    </div>
+                `;
+            } else if (type === 'warning') {
+                alert.className += ' bg-yellow-500 text-white';
+                alert.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div>
+                            <p class="font-semibold">คำเตือน!</p>
+                            <p class="text-sm">${message}</p>
+                        </div>
+                        <button onclick="closeAlert()" class="ml-auto text-white hover:text-gray-200">✕</button>
+                    </div>
+                `;
+            }
+            
+            // Add to page
+            document.body.appendChild(alert);
+            
+            // Animate in
+            setTimeout(() => {
+                alert.classList.remove('translate-x-full');
+                alert.classList.add('translate-x-0');
+            }, 100);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                closeAlert();
+            }, 4000);
+        }
+
+        function closeAlert() {
+            const alert = document.getElementById('customAlert');
+            if (alert) {
+                alert.classList.add('translate-x-full');
+                setTimeout(() => {
+                    alert.remove();
+                }, 300);
+            }
+        }
+
+        // Dashboard functions
+        async function loadDashboard() {
+            const month = document.getElementById('dashboardMonth').value;
+            const data = await apiCall('getDashboardData', { month });
+            
+            if (data) {
+                document.getElementById('totalIncome').textContent = formatCurrency(data.totalIncome || 0);
+                document.getElementById('totalExpense').textContent = formatCurrency(data.totalExpense || 0);
+                document.getElementById('totalBudget').textContent = formatCurrency(data.totalBudget || 0);
+                document.getElementById('remainingBalance').textContent = formatCurrency((data.totalIncome || 0) - (data.totalExpense || 0));
+                
+                // Update charts
+                updateIncomeExpenseChart(data.totalIncome || 0, data.totalExpense || 0);
+                updateBudgetPieChart(data.budgetBreakdown || {});
+            }
+        }
+
+        function updateIncomeExpenseChart(income, expense) {
+            const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+            
+            if (window.incomeExpenseChart) {
+                window.incomeExpenseChart.destroy();
+            }
+            
+            window.incomeExpenseChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['รายรับ', 'รายจ่าย'],
+                    datasets: [{
+                        data: [income, expense],
+                        backgroundColor: ['#10B981', '#EF4444'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateBudgetPieChart(budgetData) {
+            const ctx = document.getElementById('budgetPieChart').getContext('2d');
+            
+            if (window.budgetPieChart) {
+                window.budgetPieChart.destroy();
+            }
+            
+            const labels = Object.keys(budgetData);
+            const data = Object.values(budgetData);
+            const colors = ['#008080', '#004F7A', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
+            
+            window.budgetPieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Monthly Plan functions
+        async function loadMonthlyPlan() {
+            const month = document.getElementById('planMonth').value;
+            const data = await apiCall('getMonthlyPlan', { month });
+            
+            if (data) {
+                currentData.monthlyPlan = data;
+                displayIncomeItems(data.incomeItems || []);
+                displayExpenseBudgets(data.expenseBudgets || []);
+                updatePlanTotals();
+            }
+            
+            // Load recurring expenses for this month
+            const recurringData = await apiCall('getRecurringExpenses', { month });
+            if (recurringData) {
+                updateExpenseCategoryDropdown(recurringData);
+            }
+        }
+
+        function addIncomeItem() {
+            const name = document.getElementById('incomeItemName').value;
+            const amount = parseFloat(document.getElementById('incomeItemAmount').value);
+            
+            if (!name || !amount) {
+                showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'warning');
+                return;
+            }
+            
+            if (!currentData.monthlyPlan.incomeItems) {
+                currentData.monthlyPlan.incomeItems = [];
+            }
+            
+            currentData.monthlyPlan.incomeItems.push({ name, amount });
+            displayIncomeItems(currentData.monthlyPlan.incomeItems);
+            updatePlanTotals();
+            
+            // Clear inputs
+            document.getElementById('incomeItemName').value = '';
+            document.getElementById('incomeItemAmount').value = '';
+            
+            // Save to API
+            saveMonthlyPlan();
+            showAlert('เพิ่มรายการรายรับเรียบร้อยแล้ว', 'success');
+        }
+
+        function addExpenseBudget() {
+            const category = document.getElementById('expenseCategory').value;
+            const budget = parseFloat(document.getElementById('expenseBudget').value);
+            
+            if (!category || !budget) {
+                showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'warning');
+                return;
+            }
+            
+            if (!currentData.monthlyPlan.expenseBudgets) {
+                currentData.monthlyPlan.expenseBudgets = [];
+            }
+            
+            currentData.monthlyPlan.expenseBudgets.push({ category, budget });
+            displayExpenseBudgets(currentData.monthlyPlan.expenseBudgets);
+            updatePlanTotals();
+            
+            // Clear inputs
+            document.getElementById('expenseCategory').value = '';
+            document.getElementById('expenseBudget').value = '';
+            
+            // Save to API
+            saveMonthlyPlan();
+            showAlert('เพิ่มงบประมาณเรียบร้อยแล้ว', 'success');
+        }
+
+        function displayIncomeItems(items) {
+            const container = document.getElementById('incomeItemsList');
+            container.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg';
+                div.innerHTML = `
+                    <span>${item.name}</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-semibold text-green-600">${formatCurrency(item.amount)}</span>
+                        <button onclick="removeIncomeItem(${index})" class="text-red-500 hover:text-red-700">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function displayExpenseBudgets(budgets) {
+            const container = document.getElementById('expenseBudgetList');
+            container.innerHTML = '';
+            
+            budgets.forEach((budget, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg';
+                div.innerHTML = `
+                    <span>${budget.category}</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-semibold text-red-600">${formatCurrency(budget.budget)}</span>
+                        <button onclick="removeExpenseBudget(${index})" class="text-red-500 hover:text-red-700">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removeIncomeItem(index) {
+            currentData.monthlyPlan.incomeItems.splice(index, 1);
+            displayIncomeItems(currentData.monthlyPlan.incomeItems);
+            updatePlanTotals();
+            saveMonthlyPlan();
+            showAlert('ลบรายการรายรับเรียบร้อยแล้ว', 'success');
+        }
+
+        function removeExpenseBudget(index) {
+            currentData.monthlyPlan.expenseBudgets.splice(index, 1);
+            displayExpenseBudgets(currentData.monthlyPlan.expenseBudgets);
+            updatePlanTotals();
+            saveMonthlyPlan();
+            showAlert('ลบงบประมาณเรียบร้อยแล้ว', 'success');
+        }
+
+        function updatePlanTotals() {
+            const incomeTotal = (currentData.monthlyPlan.incomeItems || [])
+                .reduce((sum, item) => sum + item.amount, 0);
+            const expenseTotal = (currentData.monthlyPlan.expenseBudgets || [])
+                .reduce((sum, budget) => sum + budget.budget, 0);
+            
+            document.getElementById('totalIncomeEstimate').textContent = formatCurrency(incomeTotal);
+            document.getElementById('totalExpenseBudget').textContent = formatCurrency(expenseTotal);
+            document.getElementById('estimatedBalance').textContent = formatCurrency(incomeTotal - expenseTotal);
+        }
+
+        async function saveMonthlyPlan() {
+            const month = document.getElementById('planMonth').value;
+            await apiCall('updateMonthlyPlan', {
+                month,
+                plan: currentData.monthlyPlan
+            });
+        }
+
+        // Income functions
+        async function addIncome() {
+            const item = document.getElementById('newIncomeItem').value;
+            const amount = parseFloat(document.getElementById('newIncomeAmount').value);
+            const receiveDate = document.getElementById('incomeReceiveDate').value;
+            const effectiveDate = document.getElementById('incomeEffectiveDate').value;
+            
+            if (!item || !amount || !receiveDate) {
+                showAlert('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', 'warning');
+                return;
+            }
+            
+            let result;
+            const isEditing = editingIncome !== null;
+            
+            if (isEditing) {
+                // Update existing income
+                result = await apiCall('updateIncome', {
+                    index: editingIncome,
+                    item,
+                    amount,
+                    receiveDate,
+                    effectiveDate
+                });
+            } else {
+                // Add new income
+                result = await apiCall('addIncome', {
+                    item,
+                    amount,
+                    receiveDate,
+                    effectiveDate
+                });
+            }
+            
+            if (result && result.data && result.data.success) {
+                showAlert(isEditing ? 'แก้ไขรายรับเรียบร้อยแล้ว' : 'บันทึกรายรับเรียบร้อยแล้ว', 'success');
+                
+                // Reset editing state and clear form
+                if (isEditing) {
+                    cancelIncomeEdit();
+                } else {
+                    clearIncomeForm();
+                }
+                
+                // ตั้งค่าเดือนในรายรับล่าสุดให้ตรงกับวันที่รับเงิน
+                const incomeMonth = receiveDate.slice(0, 7);
+                document.getElementById('incomeMonth').value = incomeMonth;
+                
+                // Reload income list และ update หน้าอื่นๆ
+                await loadIncomeList();
+                loadDashboard();
+                loadCashFlow();
+            } else {
+                showAlert('ไม่สามารถบันทึกรายรับได้', 'error');
+            }
+        }
+
+        async function loadIncomeList() {
+            const month = document.getElementById('incomeMonth').value;
+            const data = await apiCall('getIncomeList', { month });
+
+            if (data && data.incomes) {
+                currentData.income = data.incomes;
+                displayIncomeList(data.incomes);
+                updateIncomeDropdown(data.incomes);
+            } else {
+                // ถ้าไม่มีข้อมูล ให้ล้างหน้ารายการ
+                displayIncomeList([]);
+            }
+        }
+        
+        // ฟังก์ชันแปลงวันที่ yyyy-mm-dd เป็น dd/mm/yyyy
+        function formatDateTH(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function displayIncomeList(incomes) {
+            const container = document.getElementById('incomeList');
+            container.innerHTML = '';
+
+            if (!incomes || incomes.length === 0) {
+                container.innerHTML = '<div class="text-gray-500 text-center py-4">ไม่มีข้อมูลรายรับในเดือนนี้</div>';
+                return;
+            }
+
+            incomes.forEach((income, index) => {
+                // ถ้าอยู่ในโหมดแก้ไข แสดงฟอร์มแก้ไข
+                if (editingIncome === index) {
+                    const div = document.createElement('div');
+                    div.className = 'p-3 bg-green-100 border border-green-300 rounded-lg';
+                    div.innerHTML = `
+                        <div class="flex flex-col space-y-2">
+                            <label class="font-semibold">ชื่อรายการ</label>
+                            <input type="text" id="editIncomeItem" class="input-field px-2 py-1 rounded" value="${income.item}">
+                            <label class="font-semibold">จำนวนเงิน</label>
+                            <input type="number" id="editIncomeAmount" class="input-field px-2 py-1 rounded" value="${income.amount}">
+                            <div class="flex space-x-2 mt-2">
+                                <button onclick="saveIncomeEdit(${index})" class="btn-primary text-white px-4 py-1 rounded">Save</button>
+                                <button onclick="cancelIncomeEdit()" class="btn-secondary text-white px-4 py-1 rounded">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                } else {
+                    // แสดงรายการปกติ
+                    const div = document.createElement('div');
+                    div.className = 'p-3 bg-green-50 border border-green-200 rounded-lg';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div class="flex-1">
+                                <p class="font-semibold">วันที่ได้รับเงิน: ${formatDateTH(income.receiveDate)}</p>
+                                <p class="text-green-700 font-bold">จำนวนเงิน: ${formatCurrency(income.amount)}</p>
+                                <p class="text-gray-600">วันที่มีผล: ${income.effectiveDate ? formatDateTH(income.effectiveDate) : '-'}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <button onclick="editIncome(${index})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไข">✏️</button>
+                                <button onclick="confirmDeleteIncome(${index})" class="text-red-600 hover:text-red-800 p-1" title="ลบ">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        // เรียกเมื่อกด icon ดินสอ
+        function editIncome(index) {
+            editingIncome = index;
+            displayIncomeList(currentData.income);
+        }
+
+        // ยกเลิกการแก้ไข
+        function cancelIncomeEdit() {
+            editingIncome = null;
+            displayIncomeList(currentData.income);
+        }
+
+        // Save การแก้ไข
+        async function saveIncomeEdit(index) {
+            const item = document.getElementById('editIncomeItem').value;
+            const amount = parseFloat(document.getElementById('editIncomeAmount').value);
+            const income = currentData.income[index];
+            if (!item || !amount) {
+                showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'warning');
+                return;
+            }
+            // ส่งข้อมูลไป update ที่ Google Sheet
+            const result = await apiCall('updateIncome', {
+                index,
+                item,
+                amount,
+                receiveDate: income.receiveDate,
+                effectiveDate: income.effectiveDate
+            });
+            if (result && result.data && result.data.success) {
+                showAlert('แก้ไขรายรับเรียบร้อยแล้ว', 'success');
+                editingIncome = null;
+                await loadIncomeList();
+                loadDashboard();
+                loadCashFlow();
+            } else {
+                showAlert('ไม่สามารถแก้ไขรายรับได้', 'error');
+            }
+        }
+
+        // --- ฟังก์ชันลบ พร้อม popup ยืนยัน ---
+        function confirmDeleteIncome(index) {
+            // สร้าง popup ยืนยัน
+            const modal = document.createElement('div');
+            modal.id = 'deleteIncomeModal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
+                    <h3 class="text-lg font-semibold mb-2 text-red-600">ยืนยันการลบ</h3>
+                    <p class="mb-4">คุณต้องการลบรายการรายรับนี้หรือไม่?</p>
+                    <div class="flex justify-end space-x-2">
+                        <button onclick="closeDeleteIncomeModal()" class="btn-secondary text-white px-4 py-2 rounded">ยกเลิก</button>
+                        <button onclick="deleteIncome(${index})" class="btn-primary text-white px-4 py-2 rounded">ยืนยัน</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        function closeDeleteIncomeModal() {
+            const modal = document.getElementById('deleteIncomeModal');
+            if (modal) modal.remove();
+        }
+        async function deleteIncome(index) {
+            closeDeleteIncomeModal();
+            const result = await apiCall('deleteIncome', { index });
+            if (result && result.data && result.data.success) {
+                showAlert('ลบรายรับเรียบร้อยแล้ว', 'success');
+                await loadIncomeList();
+                loadDashboard();
+                loadCashFlow();
+            } else {
+                showAlert('ไม่สามารถลบรายรับได้', 'error');
+            }
+        }
+
+        // --- PATCH: ตรวจสอบฟังก์ชันแก้ไข/ลบใน "รายจ่ายล่าสุด" ---
+
+        // มีฟังก์ชัน editExpense, cancelExpenseEdit, deleteExpense อยู่แล้ว
+        // เพิ่ม confirm popup สำหรับลบ (แบบเดียวกับรายรับ)
+
+        function confirmDeleteExpense(index) {
+            const modal = document.createElement('div');
+            modal.id = 'deleteExpenseModal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
+                    <h3 class="text-lg font-semibold mb-2 text-red-600">ยืนยันการลบ</h3>
+                    <p class="mb-4">คุณต้องการลบรายการรายจ่ายนี้หรือไม่?</p>
+                    <div class="flex justify-end space-x-2">
+                        <button onclick="closeDeleteExpenseModal()" class="btn-secondary text-white px-4 py-2 rounded">ยกเลิก</button>
+                        <button onclick="deleteExpenseConfirmed(${index})" class="btn-primary text-white px-4 py-2 rounded">ยืนยัน</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        function closeDeleteExpenseModal() {
+            const modal = document.getElementById('deleteExpenseModal');
+            if (modal) modal.remove();
+        }
+        async function deleteExpenseConfirmed(index) {
+            closeDeleteExpenseModal();
+            const result = await apiCall('deleteExpense', { index });
+            if (result && result.data && result.data.success) {
+                showAlert('ลบรายจ่ายเรียบร้อยแล้ว', 'success');
+                loadExpenseList();
+                loadDashboard();
+                loadCashFlow();
+            } else {
+                showAlert('ไม่สามารถลบรายจ่ายได้', 'error');
+            }
+        }
+
+        // ปรับปุ่มลบใน displayExpenseList ให้เรียก confirmDeleteExpense แทน
+        function displayExpenseList(expenses) {
+            const container = document.getElementById('expenseList');
+            container.innerHTML = '';
+            
+            expenses.forEach((expense, index) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 bg-red-50 border border-red-200 rounded-lg';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex-1">
+                            <p class="font-semibold">${expense.item}</p>
+                            <p class="text-sm text-gray-600">ประเภท: ${expense.category}</p>
+                            <p class="text-sm text-gray-600">วันที่: ${formatDateTH(expense.date)}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="font-bold text-red-600">${formatCurrency(expense.amount)}</span>
+                            <div class="flex space-x-1">
+                                <button onclick="editExpense(${index})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไข">✏️</button>
+                                <button onclick="confirmDeleteExpense(${index})" class="text-red-600 hover:text-red-800 p-1" title="ลบ">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Recurring Expenses functions
+        async function addRecurringExpense() {
+            const category = document.getElementById('recurringCategory').value;
+            const amount = parseFloat(document.getElementById('recurringAmount').value);
+            const startDate = document.getElementById('recurringStartDate').value;
+            const endDate = document.getElementById('recurringEndDate').value;
+            
+            if (!category || !amount || !startDate) {
+                showAlert('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', 'warning');
+                return;
+            }
+            
+            const result = await apiCall('addRecurringExpense', {
+                category,
+                amount,
+                startDate,
+                endDate
+            });
+            
+            if (result && result.data && result.data.success) {
+                showAlert('เพิ่มรายจ่ายประจำเรียบร้อยแล้ว', 'success');
+                // Clear form
+                document.getElementById('recurringCategory').value = '';
+                document.getElementById('recurringAmount').value = '';
+                document.getElementById('recurringEndDate').value = '';
+                
+                // Reload recurring list
+                loadRecurringExpenses();
+            } else {
+                showAlert('ไม่สามารถเพิ่มรายจ่ายประจำได้', 'error');
+            }
+        }
+
+        async function loadRecurringExpenses() {
+            const data = await apiCall('getRecurringExpensesList');
+            
+            if (data && data.recurring) {
+                displayRecurringExpenses(data.recurring);
+                currentData.recurring = data.recurring;
+            }
+        }
+
+        function displayRecurringExpenses(recurring) {
+            const container = document.getElementById('recurringList');
+            container.innerHTML = '';
+            
+            recurring.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'p-4 bg-blue-50 border border-blue-200 rounded-lg';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold">${item.category}</h4>
+                            <p class="text-sm text-gray-600">จำนวน: ${formatCurrency(item.amount)}</p>
+                            <p class="text-sm text-gray-600">เริ่ม: ${item.startDate}</p>
+                            ${item.endDate ? `<p class="text-sm text-gray-600">สิ้นสุด: ${item.endDate}</p>` : '<p class="text-sm text-green-600">ไม่มีวันสิ้นสุด</p>'}
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editRecurringExpense(${index})" class="text-blue-600 hover:text-blue-800">✏️</button>
+                            <button onclick="deleteRecurringExpense(${index})" class="text-red-600 hover:text-red-800">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function deleteRecurringExpense(index) {
+            if (confirm('คุณต้องการลบรายจ่ายประจำนี้หรือไม่?')) {
+                const result = await apiCall('deleteRecurringExpense', { index });
+                
+                if (result && result.data && result.data.success) {
+                    showAlert('ลบรายจ่ายประจำเรียบร้อยแล้ว', 'success');
+                    loadRecurringExpenses();
+                } else {
+                    showAlert('ไม่สามารถลบรายจ่ายประจำได้', 'error');
+                }
+            }
+        }
+
+        function editRecurringExpense(index) {
+            const item = currentData.recurring[index];
+            document.getElementById('recurringCategory').value = item.category;
+            document.getElementById('recurringAmount').value = item.amount;
+            document.getElementById('recurringStartDate').value = item.startDate;
+            document.getElementById('recurringEndDate').value = item.endDate || '';
+            
+            // Remove the old item
+            deleteRecurringExpense(index);
+        }
+
+        function updateExpenseCategoryDropdown(recurringData) {
+            const datalist = document.getElementById('expenseCategoryList');
+            datalist.innerHTML = '';
+            
+            recurringData.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.category;
+                datalist.appendChild(option);
+            });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96cc761e135d37d6',t:'MTc1NDc5NzExNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
